@@ -1,0 +1,11 @@
+{
+  "name": "magpie-agent-vela",
+  "version": "0.1.0",
+  "description": "Vela as a magpie agent: pick one of magpie's models for it on the Agents page, and switch among them inside Vela with /model",
+  "type": "module",
+  "files": ["vela.agent.js", "README.md"],
+  "keywords": ["magpie", "magpie-agent", "vela", "llm-gateway"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/glows777/vela-magpie-plugin.git" },
+  "magpie": { "agent": "./vela.agent.js" }
+}
