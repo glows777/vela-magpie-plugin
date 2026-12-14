@@ -59,7 +59,23 @@ test("magpie's thinking picker uses Vela's saved default", () => {
 test("Vela appears in magpie's Library with the files it reads", () => {
   assert.equal(agent.library.instructions, "~/.vela/AGENTS.md")
   assert.equal(agent.library.skills, "~/.vela/skills")
-  assert.equal(agent.library.mcp, undefined)
+  // Vela's servers live in config.json, so the MCP file is that file, in
+  // the mcpServers shape Vela reads and magpie writes as Claude's
+  assert.equal(agent.library.mcp, "~/.vela/config.json")
+  assert.equal(agent.library.mcpFormat, "claude")
+})
+
+test("the MCP file is one of the formats magpie can write for a plugin", () => {
+  // agentplug.MCPFormats in magpie; a format outside it keeps the plugin
+  // from loading at all, so the name has to be one magpie knows
+  const formats = [
+    "alma", "antigravity", "claude", "cline", "codex", "commandcode", "copilot",
+    "crush", "cursor", "devin", "freehand", "gemini", "goose", "grok", "hermes", "kimi",
+    "omp", "opencode", "zed",
+  ]
+  assert.ok(formats.includes(agent.library.mcpFormat))
+  // the shape Vela parses: {mcpServers: {name: {command, args, env} | {url, headers}}}
+  assert.match(agent.library.mcp, /\.json$/)
 })
 
 test("a model that does not reason has no thinking map", () => {

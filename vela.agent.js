@@ -44,12 +44,27 @@ export const agent = {
   // Disconnect.
   merge: ["providers"],
   // What Vela reads of magpie's Library (internal/library): the user-level
-  // AGENTS.md, which Vela loads before every conversation, and the user
-  // skills folder its skill loader scans. MCP is left out: Vela keeps
-  // `mcpServers` inside config.json beside everything else, and the Library
-  // writes a file of its own, so it would have to rewrite the whole config.
+  // AGENTS.md, which Vela loads before every conversation, the user skills
+  // folder its skill loader scans, and the MCP servers. Vela keeps
+  // `mcpServers` inside config.json beside every other setting, so the MCP
+  // file is config.json itself: magpie splices `mcpServers.<name>` into it
+  // one key at a time (edit.SetJSON) and leaves the rest of the file — the
+  // model, providers, lark, webhooks — as it is. The format is Claude's,
+  // `{"mcpServers": {name: {type, command, args, env}}}` or a `url` and
+  // `headers`, which is Vela's own: Vela reads the `mcpServers` object of
+  // Claude Desktop, Claude Code and pi.
+  //
+  // One key doesn't carry over: a tool call's timeout passes it in
+  // milliseconds (Claude Code's unit) and Vela reads seconds, so a
+  // `call-timeout` set on a server in the Library would be 1000× too long
+  // for Vela. Left alone, neither writes one and Vela waits its own 60s.
+  // Nor does an SSE server: Vela refuses the legacy SSE transport (it
+  // takes a streamable HTTP url only), and a `transport: sse` server is
+  // written as `type: "sse"` here, which Vela reports and skips.
   library: {
     instructions: "~/.vela/AGENTS.md",
+    mcp: "~/.vela/config.json",
+    mcpFormat: "claude",
     skills: "~/.vela/skills",
   },
 }
